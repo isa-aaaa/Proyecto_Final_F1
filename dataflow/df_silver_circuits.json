@@ -30,6 +30,9 @@
 				},
 				{
 					"name": "aggregate1"
+				},
+				{
+					"name": "filter1"
 				}
 			],
 			"scriptLines": [
@@ -58,7 +61,8 @@
 				"          alt = iif(isNull(alt) || alt == '' || upper(alt) == 'N/A', toInteger(null()), toInteger(alt))) ~> derivedColumn1",
 				"derivedColumn1 aggregate(groupBy(circuitId),",
 				"     each(match(name!='circuitId'), $$ = first($$))) ~> aggregate1",
-				"aggregate1 sink(allowSchemaDrift: true,",
+				"aggregate1 filter(!isNull(circuitId) && !isNull(circuitRef) && trim(circuitRef) != '') ~> filter1",
+				"filter1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          circuit_id as integer,",
@@ -81,7 +85,7 @@
 				"     errorHandlingOption: 'stopOnFirstError',",
 				"     mapColumn(",
 				"          circuit_id = circuitId,",
-				"          circuit_ref = circuitId,",
+				"          circuit_ref = circuitRef,",
 				"          circuit_name = name,",
 				"          location,",
 				"          country,",
