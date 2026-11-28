@@ -27,6 +27,9 @@
 			"transformations": [
 				{
 					"name": "derivedColumn1"
+				},
+				{
+					"name": "filter1"
 				}
 			],
 			"scriptLines": [
@@ -45,8 +48,9 @@
 				"     format: 'table') ~> source1",
 				"source1 derive(constructorId = toInteger(constructorId),",
 				"          name = trim(name),",
-				"          nationality = iif(isNull(nationality) || trim(nationality) == '', toString(null()), trim(nationality))) ~> derivedColumn1",
-				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"          nationality = iif(isNull(nationality) || trim(nationality) == '' || trim(nationality) == '\\\\N', 'Unknown', trim(nationality))) ~> derivedColumn1",
+				"derivedColumn1 filter(!isNull(constructorId)) ~> filter1",
+				"filter1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          constructor_id as integer,",
