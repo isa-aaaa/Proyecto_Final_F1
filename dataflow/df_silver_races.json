@@ -36,6 +36,9 @@
 				},
 				{
 					"name": "derivedColumn4"
+				},
+				{
+					"name": "filter1"
 				}
 			],
 			"scriptLines": [
@@ -82,7 +85,8 @@
 				"          fp3_time = iif(isNull(fp3_time) || !regexMatch(toString(fp3_time), '^[0-9]{2}:[0-9]{2}:[0-9]{2}$'), toString(null()), toString(fp3_time)),",
 				"          quali_time = iif(isNull(quali_time) || !regexMatch(toString(quali_time), '^[0-9]{2}:[0-9]{2}:[0-9]{2}$'), toString(null()), toString(quali_time)),",
 				"          sprint_time = iif(isNull(sprint_time) || !regexMatch(toString(sprint_time), '^[0-9]{2}:[0-9]{2}:[0-9]{2}$'), toString(null()), toString(sprint_time))) ~> derivedColumn4",
-				"derivedColumn4 sink(allowSchemaDrift: true,",
+				"derivedColumn4 filter(!isNull(raceId) && !isNull(date)) ~> filter1",
+				"filter1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          race_id as integer,",
