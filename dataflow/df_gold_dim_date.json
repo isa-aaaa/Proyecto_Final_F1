@@ -24,11 +24,7 @@
 					"name": "sink1"
 				}
 			],
-			"transformations": [
-				{
-					"name": "derivedColumn1"
-				}
-			],
+			"transformations": [],
 			"scriptLines": [
 				"source(output(",
 				"          race_id as integer,",
@@ -42,16 +38,9 @@
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     format: 'table') ~> source1",
-				"source1 derive(date_sk = toInteger(toString(race_date, 'yyyyMMdd')),",
-				"          full_date = race_date,",
-				"          year = year(race_date),",
-				"          decade = toString(toInteger(floor(year(race_date) / 10)) * 10) + 's',",
-				"          quarter = toInteger(ceil(month(race_date) / 3.0)),",
-				"          month = month(race_date),",
-				"          month_name = toString(race_date, 'MMMM'),",
-				"          day_of_week = toString(race_date, 'EEEE')) ~> derivedColumn1",
-				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"     query: 'SELECT DISTINCT CAST(YEAR(d.full_date) * 10000 + MONTH(d.full_date) * 100 + DAY(d.full_date) AS int) AS date_sk,\\n d.full_date,\\n CAST(YEAR(d.full_date) AS smallint) AS [year],\\n CONCAT((YEAR(d.full_date) / 10) * 10, \\'s\\') AS decade,\\n CAST(DATEPART(QUARTER, d.full_date) AS tinyint) AS [quarter],\\n CAST(MONTH(d.full_date) AS tinyint) AS [month],\\n CHOOSE(MONTH(d.full_date),\\'Enero\\',\\'Febrero\\',\\'Marzo\\',\\'Abril\\',\\'Mayo\\',\\'Junio\\',\\'Julio\\',\\'Agosto\\',\\'Septiembre\\',\\'Octubre\\',\\'Noviembre\\',\\'Diciembre\\') AS month_name,\\n CHOOSE((DATEDIFF(DAY,\\'19000101\\',d.full_date) % 7 + 7) % 7 + 1,\\'Lunes\\',\\'Martes\\',\\'Miercoles\\',\\'Jueves\\',\\'Viernes\\',\\'Sabado\\',\\'Domingo\\') AS day_of_week\\nFROM (SELECT TRY_CONVERT(date, [date]) AS full_date FROM silver.races) d\\nWHERE d.full_date IS NOT NULL\\nAND NOT EXISTS (SELECT 1 FROM gold.dim_date existing WHERE existing.full_date = d.full_date)',",
+				"     format: 'query') ~> source1",
+				"source1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          date_sk as integer,",
