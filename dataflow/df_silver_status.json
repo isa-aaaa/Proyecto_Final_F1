@@ -44,8 +44,8 @@
 				"     isolationLevel: 'READ_UNCOMMITTED',",
 				"     format: 'table') ~> source1",
 				"source1 derive(statusId = toInteger(statusId)) ~> derivedColumn1",
-				"derivedColumn1 derive(status_category = iif(trim(status) == 'Finished', 'Finished', 'Other'),",
-				"          is_finished_flag = trim(status) == 'Finished') ~> derivedColumn2",
+				"derivedColumn1 derive(status_category = iif(isNull(status), 'Other', iif(trim(status) == 'Finished' || like(trim(status), '+%Lap%'), 'Finished', 'Other')),",
+				"          is_finished_flag = iif(isNull(status), false(), trim(status) == 'Finished' || like(trim(status), '+%Lap%'))) ~> derivedColumn2",
 				"derivedColumn2 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
@@ -64,7 +64,9 @@
 				"     errorHandlingOption: 'stopOnFirstError',",
 				"     mapColumn(",
 				"          status_id = statusId,",
-				"          status_description = status",
+				"          status_description = status,",
+				"          status_category,",
+				"          is_finished_flag",
 				"     )) ~> sink1"
 			]
 		}
