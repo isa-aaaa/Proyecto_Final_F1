@@ -82,7 +82,7 @@
 				"          rank = iif(isNull(rank) || !regexMatch(toString(rank), '^[0-9]+$'), toShort(null()), toShort(toString(rank)))) ~> derivedColumn2",
 				"derivedColumn2 derive(points = toDecimal(points, 6, 2),",
 				"          milliseconds = iif(isNull(milliseconds) || !regexMatch(toString(milliseconds), '^[0-9]+$'), toLong(null()), toLong(toString(milliseconds))),",
-				"          fastestLap = iif(isNull(fastestLapSpeed) || !regexMatch(toString(fastestLapSpeed), '^[0-9]+([.][0-9]+)?$'), toDecimal(null(), 8, 3), toDecimal(toString(fastestLapSpeed), 8, 3)),",
+				"          fastestLap = iif(isNull(fastestLapSpeed) || !regexMatch(trim(toString(fastestLapSpeed)), '^[0-9]+([.][0-9]+)?$'), toFloat(null()), toFloat(trim(toString(fastestLapSpeed)))),",
 				"          time = iif(isNull(time) || !regexMatch(toString(time), '^[+0-9].*$'), toString(null()), toString(time)),",
 				"          fastestLapTime = iif(isNull(fastestLapTime) || !regexMatch(toString(fastestLapTime), '^[0-9]+:[0-9]{2}[.][0-9]{3}$'), toString(null()), toString(fastestLapTime))) ~> derivedColumn3",
 				"derivedColumn3 filter(!isNull(resultId)) ~> filter1",
@@ -112,7 +112,21 @@
 				"     format: 'table',",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
-				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          result_id = resultId,",
+				"          race_id = raceId,",
+				"          driver_id = driverId,",
+				"          constructor_id = {constructorId },",
+				"          status_id = statusId,",
+				"          grid_position = grid,",
+				"          final_position = position,",
+				"          position_order = positionOrder,",
+				"          points,",
+				"          laps_completed = laps,",
+				"          race_time_ms = milliseconds,",
+				"          fastest_lap_speed_kph = fastestLapSpeed",
+				"     )) ~> sink1"
 			]
 		}
 	}
