@@ -27,6 +27,9 @@
 			"transformations": [
 				{
 					"name": "derivedColumn1"
+				},
+				{
+					"name": "aggregate1"
 				}
 			],
 			"scriptLines": [
@@ -53,7 +56,9 @@
 				"          lat = toDecimal(lat, 9, 6),",
 				"          lng = toDecimal(lng, 9, 6),",
 				"          alt = iif(isNull(alt) || alt == '' || upper(alt) == 'N/A', toInteger(null()), toInteger(alt))) ~> derivedColumn1",
-				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"derivedColumn1 aggregate(groupBy(circuitId),",
+				"     each(match(name != 'circuitId'), $$ = first($$))) ~> aggregate1",
+				"aggregate1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          circuit_id as integer,",
@@ -75,7 +80,7 @@
 				"     errorHandlingOption: 'stopOnFirstError',",
 				"     mapColumn(",
 				"          circuit_id = circuitId,",
-				"          circuit_ref = circuitRef,",
+				"          circuit_ref = circuitId,",
 				"          circuit_name = name,",
 				"          location,",
 				"          country,",
